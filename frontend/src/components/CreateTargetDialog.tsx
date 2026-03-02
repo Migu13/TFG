@@ -60,13 +60,10 @@ export default function CreateTargetDialog({ onTargetCreated }: CreateTargetDial
                 }
             )
 
-            // Success: Close dialog and reset form
             setOpen(false)
             resetForm()
-            // Trigger parent to reload the targets
             onTargetCreated()
         } catch (err: any) {
-            console.error('Error creating target:', err)
             setError(err.response?.data?.detail || 'Error al crear el objetivo')
         } finally {
             setIsLoading(false)

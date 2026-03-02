@@ -19,14 +19,13 @@ export default function Login() {
         setIsLoading(true)
 
         try {
-            // Create form-urlencoded data
             const params = new URLSearchParams()
-            params.append('username', email)  // FastAPI OAuth2 requires 'username' field
+            params.append('username', email)
             params.append('password', password)
 
             const response = await axios.post(
                 'http://localhost:8000/api/v1/auth/login/access-token',
-                params.toString(),  // Convert to string for proper serialization
+                params.toString(),
                 {
                     headers: {
                         'Content-Type': 'application/x-www-form-urlencoded',
@@ -34,13 +33,9 @@ export default function Login() {
                 }
             )
 
-            // Save token to localStorage
             localStorage.setItem('access_token', response.data.access_token)
-
-            // Redirect to dashboard
             navigate('/dashboard')
         } catch (err: any) {
-            console.error('Login error:', err)
             setError(err.response?.data?.detail || 'Error al iniciar sesión. Verifica tus credenciales.')
         } finally {
             setIsLoading(false)
