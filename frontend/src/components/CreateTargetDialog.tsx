@@ -22,9 +22,10 @@ import {
 
 interface CreateTargetDialogProps {
     onTargetCreated: () => void
+    scanCategory?: string
 }
 
-export default function CreateTargetDialog({ onTargetCreated }: CreateTargetDialogProps) {
+export default function CreateTargetDialog({ onTargetCreated, scanCategory = 'nmap' }: CreateTargetDialogProps) {
     const [open, setOpen] = useState(false)
     const [name, setName] = useState('')
     const [targetValue, setTargetValue] = useState('')
@@ -51,6 +52,7 @@ export default function CreateTargetDialog({ onTargetCreated }: CreateTargetDial
                     name,
                     target_value: targetValue,
                     type,
+                    scan_category: scanCategory,
                 },
                 {
                     headers: {

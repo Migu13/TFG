@@ -21,6 +21,8 @@ class Target (Base ):
     user_id :Mapped [int ]=mapped_column (Integer ,ForeignKey ("users.id"),nullable =False )
     status :Mapped [str ]=mapped_column (String (50 ),nullable =False ,default ="Pendiente")
     scan_results :Mapped [Optional [dict ]]=mapped_column (JSON ,nullable =True )
+    tech_stack :Mapped [Optional [dict ]]=mapped_column (JSON ,nullable =True )
+    scan_category :Mapped [str ]=mapped_column (String (50 ),nullable =False ,default ="nmap")
 
     user :Mapped ["User"]=relationship ("User",back_populates ="targets")
     scans :Mapped [list ["Scan"]]=relationship ("Scan",back_populates ="target",cascade ="all, delete-orphan")

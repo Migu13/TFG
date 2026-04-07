@@ -1,6 +1,18 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
+import WhatWeb from './pages/WhatWeb'
+import Reports from './pages/Reports'
+import Navbar from './components/layout/Navbar'
+
+function AuthenticatedLayout() {
+    return (
+        <>
+            <Navbar />
+            <Outlet />
+        </>
+    )
+}
 
 function App() {
     return (
@@ -8,7 +20,11 @@ function App() {
             <Routes>
                 <Route path="/" element={<Navigate to="/login" replace />} />
                 <Route path="/login" element={<Login />} />
-                <Route path="/dashboard" element={<Dashboard />} />
+                <Route element={<AuthenticatedLayout />}>
+                    <Route path="/dashboard" element={<Dashboard />} />
+                    <Route path="/whatweb" element={<WhatWeb />} />
+                    <Route path="/reports" element={<Reports />} />
+                </Route>
             </Routes>
         </BrowserRouter>
     )

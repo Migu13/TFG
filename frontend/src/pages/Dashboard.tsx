@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
+import { FileDown, Loader2 } from 'lucide-react'
 import CreateTargetDialog from '@/components/CreateTargetDialog'
 import ScanResultsDialog from '@/components/ScanResultsDialog'
 import { Button } from '@/components/ui/button'
@@ -35,6 +36,7 @@ export default function Dashboard() {
     const [toasts, setToasts] = useState<Toast[]>([])
     const [selectedTarget, setSelectedTarget] = useState<Target | null>(null)
     const [isResultsOpen, setIsResultsOpen] = useState(false)
+    const [downloadingId, setDownloadingId] = useState<number | null>(null)
 
     const navigate = useNavigate()
 
@@ -65,7 +67,7 @@ export default function Dashboard() {
         const token = getToken()
         if (!token) return
         try {
-            const response = await axios.get('http://localhost:8000/api/v1/targets/', {
+            const response = await axios.get('http://localhost:8000/api/v1/targets/?scan_category=nmap', {
                 headers: { Authorization: `Bearer ${token}` },
             })
             setTargets(response.data)
@@ -118,9 +120,38 @@ export default function Dashboard() {
         setIsResultsOpen(true)
     }
 
-    const handleLogout = () => {
-        localStorage.removeItem('access_token')
-        navigate('/login')
+    const handleDownloadPdf = async (target: Target) => {
+        const token = getToken()
+        if (!token) return
+        setDownloadingId(target.id)
+        try {
+            const res = await axios.get(`http://localhost:8000/api/v1/targets/${target.id}/report`, {
+                headers: { Authorization: `Bearer ${token}` },
+                responseType: 'blob'
+            })
+            const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }))
+            const link = document.createElement('a')
+            link.href = url
+            const safename = target.name.replace(/[^a-z0-9]/gi, '_')
+            link.setAttribute('download', `report_${safename}.pdf`)
+            document.body.appendChild(link)
+            link.click()
+            link.remove()
+        } catch (error: any) {
+            let errorMessage = `Error al descargar el PDF de "${target.name}"`
+            if (error.response && error.response.data instanceof Blob) {
+                try {
+                    const textData = await error.response.data.text()
+                    const jsonObj = JSON.parse(textData)
+                    if (jsonObj.detail) errorMessage = jsonObj.detail
+                } catch (e) {}
+            } else if (error.response?.data?.detail) {
+                errorMessage = error.response.data.detail
+            }
+            setError(errorMessage)
+        } finally {
+            setDownloadingId(null)
+        }
     }
 
     const getStatusBadge = (status: string | null) => {
@@ -142,8 +173,8 @@ export default function Dashboard() {
     const isFinished = (t: Target) => t.status === 'Finalizado'
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
-            <div className="fixed top-4 right-4 z-50 flex flex-col gap-2">
+        <div className="min-h-[calc(100vh-4rem)] bg-gradient-to-br from-slate-50 to-slate-100">
+            <div className="fixed top-20 right-4 z-50 flex flex-col gap-2">
                 {toasts.map(toast => (
                     <div key={toast.id} className={`px-4 py-3 rounded-lg shadow-lg text-sm font-medium ${toast.type === 'success' ? 'bg-green-600 text-white' : 'bg-red-600 text-white'}`}>
                         {toast.message}
@@ -159,15 +190,6 @@ export default function Dashboard() {
                     scanResults={selectedTarget.scan_results}
                 />
             )}
-
-            <nav className="bg-white border-b shadow-sm">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex justify-between items-center h-16">
-                        <h1 className="text-2xl font-bold text-slate-800">Vulnerability Manager</h1>
-                        <Button onClick={handleLogout} variant="outline">Cerrar Sesión</Button>
-                    </div>
-                </div>
-            </nav>
 
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 <div className="bg-white rounded-lg shadow-md p-6">
@@ -222,6 +244,13 @@ export default function Dashboard() {
                                                     )}
                                                     {isFinished(target) && (
                                                         <>
+                                                            <Button size="sm" variant="outline"
+                                                                className="border-slate-200 text-slate-700 hover:bg-slate-50 gap-2"
+                                                                onClick={() => handleDownloadPdf(target)}
+                                                                disabled={downloadingId === target.id}
+                                                                title="Descargar PDF">
+                                                                {downloadingId === target.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileDown className="w-3.5 h-3.5" />}
+                                                            </Button>
                                                             <Button size="sm" variant="outline"
                                                                 className="border-green-500 text-green-700 hover:bg-green-50"
                                                                 onClick={() => handleViewResults(target)}>
