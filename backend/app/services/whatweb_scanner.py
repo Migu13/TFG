@@ -3,10 +3,11 @@ import json
 import logging
 import tempfile
 import os
-from sqlalchemy .ext .asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
-from app .models .target import Target
+from app.models.target import Target
+from app.models.system_config import SystemConfig
 
 logger = logging.getLogger(__name__)
 
@@ -17,11 +18,17 @@ async def scan_target_web(target_id: int, target_address: str, db: AsyncSession)
     """
     Ejecuta WhatWeb sobre el objetivo y actualiza tech_stack en BD.
 
+    - Consulta la configuración del sistema para obtener whatweb_aggression.
     - Al terminar con éxito, status='Finalizado' y guarda resultados en tech_stack.
     - Si ocurre un timeout o error, status='Error' con mensaje descriptivo en tech_stack.
     """
     try:
-        tech_stack_data = await _run_whatweb(target_address)
+        # Obtener configuración de agresividad
+        config_result = await db.execute(select(SystemConfig).where(SystemConfig.id == 1))
+        config = config_result.scalar_one_or_none()
+        aggression = config.whatweb_aggression if config else 3
+
+        tech_stack_data = await _run_whatweb(target_address, aggression)
 
         result = await db.execute(select(Target).where(Target.id == target_id))
         target = result.scalar_one_or_none()
@@ -55,11 +62,11 @@ async def scan_target_web(target_id: int, target_address: str, db: AsyncSession)
             pass
 
 
-async def _run_whatweb(target_address: str) -> list[dict]:
+async def _run_whatweb(target_address: str, aggression: int = 3) -> list[dict]:
     """
     Ejecuta WhatWeb sobre el objetivo y devuelve la salida parseada como lista de dicts.
 
-    - Usa -a 3 (agresivo) para detectar CMS, plugins y versiones activamente.
+    - Usa -a {aggression} para el nivel de agresividad configurado.
     - Sigue redirecciones con --follow-redirect=always.
     - Si el objetivo no tiene protocolo, antepone https://.
     - Escribe el JSON a un archivo temporal para captura fiable.
@@ -73,7 +80,7 @@ async def _run_whatweb(target_address: str) -> list[dict]:
     try:
         cmd = [
             "whatweb",
-            "-a", "3",
+            "-a", str(aggression),
             "--follow-redirect=always",
             "--max-redirects=10",
             "--color=never",

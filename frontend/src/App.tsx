@@ -3,6 +3,7 @@ import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import WhatWeb from './pages/WhatWeb'
 import Reports from './pages/Reports'
+import Settings from './pages/Settings'
 import Navbar from './components/layout/Navbar'
 
 function AuthenticatedLayout() {
@@ -24,6 +25,7 @@ function App() {
                     <Route path="/dashboard" element={<Dashboard />} />
                     <Route path="/whatweb" element={<WhatWeb />} />
                     <Route path="/reports" element={<Reports />} />
+                    <Route path="/settings" element={<Settings />} />
                 </Route>
             </Routes>
         </BrowserRouter>

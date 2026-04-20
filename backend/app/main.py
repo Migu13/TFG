@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import targets, auth, users
+from app.api.routes import targets, auth, users, config
 
 app =FastAPI (
 title ="Vulnerability Manager API",
@@ -23,6 +23,7 @@ allow_headers =["*"],
 app .include_router (auth .router ,prefix ="/api/v1/auth",tags =["auth"])
 app .include_router (users .router ,prefix ="/api/v1/users",tags =["users"])
 app .include_router (targets .router ,prefix ="/api/v1/targets",tags =["targets"])
+app .include_router (config .router ,prefix ="/api/v1/config",tags =["config"])
 
 @app .get ("/")
 async def root ():

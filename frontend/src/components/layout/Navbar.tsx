@@ -1,11 +1,12 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
-import { Shield, ScanSearch, Globe, FileBarChart, LogOut } from 'lucide-react'
+import { Shield, ScanSearch, Globe, FileBarChart, Settings, LogOut } from 'lucide-react'
 
 const navLinks = [
     { to: '/dashboard', label: 'Escáner de Puertos', icon: ScanSearch },
     { to: '/whatweb', label: 'Tecnologías Web', icon: Globe },
     { to: '/reports', label: 'Reportes', icon: FileBarChart },
+    { to: '/settings', label: 'Configuración', icon: Settings },
 ]
 
 export default function Navbar() {
