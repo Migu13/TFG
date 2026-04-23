@@ -4,7 +4,7 @@ import { Shield, ScanSearch, Globe, FileBarChart, Settings, LogOut } from 'lucid
 
 const navLinks = [
     { to: '/dashboard', label: 'Escáner de Puertos', icon: ScanSearch },
-    { to: '/whatweb', label: 'Tecnologías Web', icon: Globe },
+    { to: '/wappalyzer', label: 'Tecnologías Web', icon: Globe },
     { to: '/reports', label: 'Reportes', icon: FileBarChart },
     { to: '/settings', label: 'Configuración', icon: Settings },
 ]
