@@ -1,4 +1,4 @@
-"""Add owner_id to system_config
+"""Add propietario_id to configuracion_sistema
 
 Revision ID: d6bae41ac3b8
 Revises: c3f2365d498e
@@ -19,16 +19,16 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    # Borrar la fila global antigua (id=1) que no tiene owner_id
-    op.execute("DELETE FROM system_config")
+    # Borrar la fila global antigua que no tiene propietario_id
+    op.execute("DELETE FROM configuracion_sistema")
 
     # Ahora podemos añadir la columna NOT NULL sin conflicto
-    op.add_column('system_config', sa.Column('owner_id', sa.Integer(), nullable=False))
-    op.create_unique_constraint('uq_system_config_owner_id', 'system_config', ['owner_id'])
-    op.create_foreign_key('fk_system_config_owner_id', 'system_config', 'users', ['owner_id'], ['id'])
+    op.add_column('configuracion_sistema', sa.Column('propietario_id', sa.Integer(), nullable=False))
+    op.create_unique_constraint('uq_configuracion_sistema_propietario_id', 'configuracion_sistema', ['propietario_id'])
+    op.create_foreign_key('fk_configuracion_sistema_propietario_id', 'configuracion_sistema', 'usuarios', ['propietario_id'], ['id'])
 
 
 def downgrade() -> None:
-    op.drop_constraint('fk_system_config_owner_id', 'system_config', type_='foreignkey')
-    op.drop_constraint('uq_system_config_owner_id', 'system_config', type_='unique')
-    op.drop_column('system_config', 'owner_id')
+    op.drop_constraint('fk_configuracion_sistema_propietario_id', 'configuracion_sistema', type_='foreignkey')
+    op.drop_constraint('uq_configuracion_sistema_propietario_id', 'configuracion_sistema', type_='unique')
+    op.drop_column('configuracion_sistema', 'propietario_id')

@@ -1,4 +1,4 @@
-"""Drop whatweb_aggression from system_config
+"""Drop whatweb_aggression from configuracion_sistema
 
 Revision ID: e1a2b3c4d5e6
 Revises: d6bae41ac3b8
@@ -19,8 +19,10 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    op.drop_column('system_config', 'whatweb_aggression')
+    # La columna whatweb_aggression ya no se crea en la migración anterior,
+    # por lo que este upgrade no necesita hacer nada.
+    pass
 
 
 def downgrade() -> None:
-    op.add_column('system_config', sa.Column('whatweb_aggression', sa.Integer(), nullable=False, server_default='3'))
+    pass

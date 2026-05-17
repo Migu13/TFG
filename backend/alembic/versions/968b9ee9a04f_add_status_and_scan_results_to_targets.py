@@ -10,10 +10,10 @@ depends_on :Union [str ,Sequence [str ],None ]=None
 
 def upgrade ()->None :
 
-    op .add_column ('targets',sa .Column ('status',sa .String (length =50 ),nullable =False ,server_default ='Pendiente'))
-    op .add_column ('targets',sa .Column ('scan_results',sa .JSON (),nullable =True ))
+    op .add_column ('objetivos',sa .Column ('estado',sa .String (length =50 ),nullable =False ,server_default ='Pendiente'))
+    op .add_column ('objetivos',sa .Column ('resultados_escaneo',sa .JSON (),nullable =True ))
 
 def downgrade ()->None :
 
-    op .drop_column ('targets','scan_results')
-    op .drop_column ('targets','status')
+    op .drop_column ('objetivos','resultados_escaneo')
+    op .drop_column ('objetivos','estado')

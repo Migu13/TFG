@@ -35,8 +35,8 @@ Sigue estos pasos para desplegar la plataforma localmente. Solo necesitarás ten
 ### 1. Clonar el repositorio
 Abre una terminal y clona el proyecto en tu máquina:
 ```bash
-git clone https://github.com/Migu13/TFG-Vulnerability-Manager.git
-cd TFG-Vulnerability-Manager
+git clone https://github.com/Migu13/TFG.git
+cd TFG
 ```
 
 ### 2. Levantar el proyecto (Docker Compose)
@@ -56,7 +56,7 @@ docker-compose exec backend alembic upgrade head
 
 ---
 
-## ⚠️ Aviso Legal (Disclaimer)
+## Aviso Legal (Disclaimer)
 
 **Esta herramienta tiene fines estricta y puramente académicos.**
 

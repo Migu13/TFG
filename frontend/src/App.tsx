@@ -1,16 +1,16 @@
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom'
-import Login from './pages/Login'
-import Register from './pages/Register'
-import Dashboard from './pages/Dashboard'
-import Wappalyzer from './pages/Wappalyzer'
-import Reports from './pages/Reports'
-import Settings from './pages/Settings'
-import Navbar from './components/layout/Navbar'
+import InicioSesion from './paginas/InicioSesion'
+import Registro from './paginas/Registro'
+import PanelPrincipal from './paginas/PanelPrincipal'
+import Wappalyzer from './paginas/Wappalyzer'
+import Reportes from './paginas/Reportes'
+import PaginaConfiguracion from './paginas/Configuracion'
+import BarraNavegacion from './componentes/disposicion/BarraNavegacion'
 
-function AuthenticatedLayout() {
+function LayoutAutenticado() {
     return (
         <>
-            <Navbar />
+            <BarraNavegacion />
             <Outlet />
         </>
     )
@@ -20,14 +20,14 @@ function App() {
     return (
         <BrowserRouter>
             <Routes>
-                <Route path="/" element={<Navigate to="/login" replace />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
-                <Route element={<AuthenticatedLayout />}>
-                    <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/" element={<Navigate to="/inicio-sesion" replace />} />
+                <Route path="/inicio-sesion" element={<InicioSesion />} />
+                <Route path="/registro" element={<Registro />} />
+                <Route element={<LayoutAutenticado />}>
+                    <Route path="/panel-principal" element={<PanelPrincipal />} />
                     <Route path="/wappalyzer" element={<Wappalyzer />} />
-                    <Route path="/reports" element={<Reports />} />
-                    <Route path="/settings" element={<Settings />} />
+                    <Route path="/reportes" element={<Reportes />} />
+                    <Route path="/configuracion" element={<PaginaConfiguracion />} />
                 </Route>
             </Routes>
         </BrowserRouter>
